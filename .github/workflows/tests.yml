@@ -1,0 +1,58 @@
+name: AnyByte Tests
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  testing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Install .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Functional tests
+        run: |
+          set -o pipefail
+          dotnet run -c Release --project tests/Anybyte.GitHub.Tests 2>&1 | tee functional.log
+
+      - name: Start PostgreSQL
+        if: ${{ !cancelled() }}
+        run: |
+          docker run --rm -d \
+            --name anybyte-test-pg \
+            -p 127.0.0.1:55439:5432 \
+            -e POSTGRES_USER=fixture \
+            -e POSTGRES_HOST_AUTH_METHOD=trust \
+            postgres:18
+
+          for i in {1..60}; do
+            if docker exec anybyte-test-pg pg_isready -U fixture -d postgres; then
+              exit 0
+            fi
+            sleep 2
+          done
+          exit 1
+
+      - name: PostgreSQL integration tests
+        if: ${{ !cancelled() }}
+        run: |
+          set -o pipefail
+          dotnet run -c Release --project tests/Anybyte.GitHub.Tests -- --postgres-test 2>&1 | tee integration-postgres.log
+
+      - name: Save test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: anybyte-test-results
+          path: |
+            functional.log
+            integration-postgres.log
