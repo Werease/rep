@@ -1,0 +1,314 @@
+name: AnyByte HTTP Load Tests
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  catalog-load:
+    name: Catalog ${{ matrix.scenario }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        scenario: ['100', '1000', '10000', 'rate']
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Install .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Prepare isolated test harness
+        shell: bash
+        run: |
+          mkdir -p qa-logs
+          cat > /tmp/catalog-load-v2.patch <<'ANYBYTE_PATCH'
+          diff --git a/tests/Anybyte.GitHub.Tests/Infrastructure/CatalogLoadChecks.cs b/tests/Anybyte.GitHub.Tests/Infrastructure/CatalogLoadChecks.cs
+          new file mode 100644
+          index 0000000..bda3cd5
+          --- /dev/null
+          +++ b/tests/Anybyte.GitHub.Tests/Infrastructure/CatalogLoadChecks.cs
+          @@ -0,0 +1,148 @@
+          +using System.Diagnostics;
+          +using System.Net;
+          +using System.Text.Json;
+          +using Anybyte.Data;
+          +using Anybyte.Models;
+          +using Microsoft.Extensions.DependencyInjection;
+          +using Microsoft.EntityFrameworkCore;
+          +
+          +namespace Anybyte.GitHub.Tests;
+          +
+          +// Run only against a fresh, dedicated fixture database created by --postgres-test.
+          +public static class CatalogLoadChecks
+          +{
+          +    public static async Task RateLimitAsync(string origin)
+          +    {
+          +        using var client = new HttpClient(new SocketsHttpHandler { MaxConnectionsPerServer = 10 }) { BaseAddress = new Uri(origin), Timeout = TimeSpan.FromSeconds(60) };
+          +        var clock = Stopwatch.StartNew();
+          +        var codes = new List<int>();
+          +        for (int batch=0; batch<30; batch++) {
+          +            var results = await Task.WhenAll(Enumerable.Range(0,10).Select(async worker => {
+          +                var start = DateTimeOffset.UtcNow; var sw=Stopwatch.StartNew();
+          +                int status; string? error=null;
+          +                try { using var response=await client.GetAsync("/api/projects"); status=(int)response.StatusCode; }
+          +                catch(Exception ex) { status=0; error=ex.Message; }
+          +                Console.WriteLine(JsonSerializer.Serialize(new {type="rate_request", batch, worker, start, status, ms=sw.Elapsed.TotalMilliseconds, error}));
+          +                return status;
+          +            }));
+          +            codes.AddRange(results);
+          +        }
+          +        var elapsed=clock.Elapsed.TotalSeconds;
+          +        var counts=codes.GroupBy(c=>c).ToDictionary(g=>g.Key,g=>g.Count());
+          +        var pass=elapsed<60 && codes.Count(c=>c==200)==240 && codes.Count(c=>c==429)==60;
+          +        Console.WriteLine(JsonSerializer.Serialize(new {type="rate_summary", ip="loopback", requests=codes.Count, elapsedSeconds=elapsed, statusCounts=counts, pass}));
+          +        if(!pass) throw new Exception("Rate limit acceptance failed or run exceeded a single 60-second window; see recorded codes.");
+          +    }
+          +
+          +    public static async Task RunAsync(IServiceProvider services, string origin, int count)
+          +    {
+          +        if (count is not (100 or 1000 or 10000)) throw new ArgumentOutOfRangeException(nameof(count));
+          +        var owner = new User { Name = "Load fixture", Email = $"load-{Guid.NewGuid():N}@example.test" };
+          +        var blocked = new User { Name = "Blocked fixture", Email = $"blocked-{Guid.NewGuid():N}@example.test", Blocked = true };
+          +        await using (var scope = services.CreateAsyncScope())
+          +        {
+          +            var db = scope.ServiceProvider.GetRequiredService<AppDb>();
+          +            if (!db.Database.IsNpgsql() || await db.Projects.AnyAsync()) throw new InvalidOperationException("An empty PostgreSQL fixture is required.");
+          +            db.Users.AddRange(owner, blocked);
+          +            await db.SaveChangesAsync();
+          +        }
+          +        Project Make(int i) => new() {
+          +            SellerId = owner.Id, Title = i % 7 == 0 ? $"Analytics Project {i}" : $"Project {i}",
+          +            Tagline = "Учебный тестовый проект", Description = string.Concat(Enumerable.Repeat("Описание программного продукта, функций, документации и условий передачи. ", 27))[..1900],
+          +            Review = "approved", Price = 10000 + (i % 100) * 3000, Source = "demo", Stage = "MVP",
+          +            Category = i % 2 == 0 ? "SaaS" : "Utility", Views = i,
+          +            StackJson = i % 4 == 0 ? "[\"React\"]" : "[\"Vue\"]",
+          +            LanguagesJson = i % 4 == 0 ? "{\"Python\":100}" : "{\"TypeScript\":100}", AuditScore = i % 101
+          +        };
+          +        var rows = Enumerable.Range(1, count).Select(Make).ToArray();
+          +        foreach (var batch in rows.Chunk(100))
+          +        {
+          +            await using var scope = services.CreateAsyncScope();
+          +            var db = scope.ServiceProvider.GetRequiredService<AppDb>();
+          +            db.Projects.AddRange(batch);
+          +            await db.SaveChangesAsync();
+          +        }
+          +        var excluded = Enumerable.Range(count + 1, 6).Select(Make).ToArray();
+          +        excluded[0].Review = "draft"; excluded[1].Review = "pending"; excluded[2].Withdrawn = true;
+          +        excluded[3].Sold = true; excluded[4].ModerationHidden = true; excluded[5].SellerId = blocked.Id;
+          +        await using (var scope = services.CreateAsyncScope())
+          +        {
+          +            var db = scope.ServiceProvider.GetRequiredService<AppDb>();
+          +            db.Projects.AddRange(excluded); await db.SaveChangesAsync();
+          +        }
+          +        var all = rows.Select(x => x.Id).ToHashSet();
+          +        var q2 = rows.Where(x => x.Title.StartsWith("Analytics")).Select(x => x.Id).ToHashSet();
+          +        var q3 = rows.Where(x => x.StackJson.Contains("React") && x.LanguagesJson.Contains("Python")).Select(x => x.Id).ToHashSet();
+          +        var q4 = rows.Where(x => x.Category == "SaaS" && x.Price >= 40000 && x.Price <= 200000 && x.AuditScore >= 80).Select(x => x.Id).ToHashSet();
+          +        int lastPage = (count + 47) / 48;
+          +        var scenarios = new (string Name, string Query, HashSet<Guid> Expected, int PageItems)[] {
+          +            ("Q1", "", all, Math.Min(12,count)),
+          +            ("Q2", "?q=Analytics", q2, Math.Min(12,q2.Count)),
+          +            ("Q3", "?stack=React&language=Python", q3, Math.Min(12,q3.Count)),
+          +            ("Q4", "?category=SaaS&min=40000&max=200000&audit=80&sort=price-asc", q4, Math.Min(12,q4.Count)),
+          +            ("Q5", $"?size=48&page={lastPage}", all, count-(lastPage-1)*48)
+          +        };
+          +        // The process includes the in-process HTTP client and the real ASP.NET host;
+          +        // PostgreSQL is a separate process. Measure actual RSS after seed, during requests.
+          +        using var process = Process.GetCurrentProcess();
+          +        double MiB() { process.Refresh(); return process.WorkingSet64 / 1048576.0; }
+          +        var baseline = MiB(); var peak = baseline;
+          +        using var cancellation = new CancellationTokenSource();
+          +        var sampler = Task.Run(async () => {
+          +            while (!cancellation.IsCancellationRequested) {
+          +                peak = Math.Max(peak, MiB());
+          +                await Task.Delay(10);
+          +            }
+          +        });
+          +        using var client = new HttpClient(new SocketsHttpHandler { MaxConnectionsPerServer = 10 }) { BaseAddress = new Uri(origin), Timeout = TimeSpan.FromSeconds(60) };
+          +        var failures = 0; var latencyFailures = 0;
+          +        Console.WriteLine(JsonSerializer.Serialize(new { type="environment", count, provider="PostgreSQL", runtime=Environment.Version.ToString(), os=Environment.OSVersion.ToString(), cpu=Environment.ProcessorCount, baselineMiB=baseline }));
+          +        try {
+          +            foreach (var s in scenarios) {
+          +                async Task<(double Ms, int Status, bool Ok, string? Error)> RequestAsync() {
+          +                    var sw = Stopwatch.StartNew();
+          +                    try {
+          +                        using var response = await client.GetAsync("/api/projects" + s.Query);
+          +                        var bytes = await response.Content.ReadAsByteArrayAsync();
+          +                        sw.Stop();
+          +                        if (response.StatusCode != HttpStatusCode.OK) return (sw.Elapsed.TotalMilliseconds,(int)response.StatusCode,false,"HTTP status");
+          +                        using var doc = JsonDocument.Parse(bytes);
+          +                        var root = doc.RootElement;
+          +                        var ids = root.GetProperty("items").EnumerateArray().Select(x => x.GetProperty("id").GetGuid()).ToArray();
+          +                        bool ok = root.GetProperty("total").GetInt32() == s.Expected.Count && ids.Length == s.PageItems && ids.Distinct().Count() == ids.Length && ids.All(s.Expected.Contains);
+          +                        return (sw.Elapsed.TotalMilliseconds,200,ok,ok ? null : "Unexpected catalog response");
+          +                    } catch (Exception e) { sw.Stop(); return (sw.Elapsed.TotalMilliseconds,0,false,e.GetType().Name+": "+e.Message); }
+          +                }
+          +                async Task<(double Ms,int Status,bool Ok,string? Error)> RecordAsync(string phase, int concurrency, int batch, int worker) {
+          +                    var start=DateTimeOffset.UtcNow;
+          +                    var r=await RequestAsync();
+          +                    Console.WriteLine(JsonSerializer.Serialize(new {type="request", count, scenario=s.Name, phase, concurrency, batch, worker, start, status=r.Status, ms=r.Ms, ok=r.Ok, error=r.Error, rssMiB=Environment.WorkingSet/1048576.0}));
+          +                    return r;
+          +                }
+          +                for (int i=0;i<5;i++) {
+          +                    var r=await RecordAsync("warmup",1,i,0); if(!r.Ok) failures++;
+          +                    await Task.Delay(320);
+          +                }
+          +                foreach(var concurrency in new[]{1,10}) {
+          +                    var results = new List<(double Ms,int Status,bool Ok,string? Error)>();
+          +                    for(int batch=0;batch<30;batch++) {
+          +                        // Pace before the next batch, outside recorded HTTP intervals.
+          +                        var cycle=Stopwatch.StartNew();
+          +                        var measured=await Task.WhenAll(Enumerable.Range(0,concurrency).Select(worker=>RecordAsync("measurement",concurrency,batch,worker)));
+          +                        results.AddRange(measured);
+          +                        var pause=320*concurrency-(int)cycle.ElapsedMilliseconds;
+          +                        if(pause>0) await Task.Delay(pause);
+          +                    }
+          +                    var data=results.ToArray(); var sorted=data.Where(r=>r.Status==200).Select(r=>r.Ms).OrderBy(x=>x).ToArray();
+          +                    var bad=data.Count(r=>!r.Ok); failures+=bad;
+          +                    double? p95=sorted.Length==0?null:sorted[(int)Math.Ceiling(sorted.Length*0.95)-1];
+          +                    double? limit=count==1000?300:count==10000?1000:null;
+          +                    if(limit.HasValue && (!p95.HasValue || p95.Value>limit.Value)) latencyFailures++;
+          +                    Console.WriteLine(JsonSerializer.Serialize(new {type="summary", count, scenario=s.Name, concurrency, requests=data.Length, failures=bad, http5xx=data.Count(r=>r.Status>=500 && r.Status<600), statusCounts=data.GroupBy(r=>r.Status).ToDictionary(g=>g.Key,g=>g.Count()), meanMs=sorted.Length==0?(double?)null:sorted.Average(), medianMs=sorted.Length==0?(double?)null:(sorted[(sorted.Length-1)/2]+sorted[sorted.Length/2])/2, p95Ms=p95, maxMs=sorted.Length==0?(double?)null:sorted[^1], limitMs=limit, withinLimit=limit.HasValue&&p95.HasValue?(bool?)(p95.Value<=limit.Value):null, errors=data.Where(r=>!r.Ok).Select(r=>r.Error).Distinct().ToArray(), samplesMs=sorted}));
+          +                }
+          +            }
+          +        } finally { cancellation.Cancel(); await sampler; }
+          +        Console.WriteLine(JsonSerializer.Serialize(new {type="memory", count, baselineMiB=baseline, sampledPeakMiB=peak, processPeakMiB=process.PeakWorkingSet64/1048576.0, failures, latencyFailures}));
+          +        if (failures != 0 || latencyFailures != 0 || peak > 1024) throw new Exception($"Catalog load acceptance: {failures} unsuccessful requests, {latencyFailures} latency violations, peak RSS {peak:F2} MiB.");
+          +    }
+          +}
+          diff --git a/tests/Anybyte.GitHub.Tests/Program.cs b/tests/Anybyte.GitHub.Tests/Program.cs
+          index 1413f21..45c0083 100644
+          --- a/tests/Anybyte.GitHub.Tests/Program.cs
+          +++ b/tests/Anybyte.GitHub.Tests/Program.cs
+          @@ -45,11 +45,19 @@ void Check(bool condition, string name)
+           }
+           string? Error(Uri uri) => QueryHelpers.ParseQuery(uri.Query)["error"];
+           
+          +var loadArg = args.SingleOrDefault(a => a.StartsWith("--catalog-load="));
+          +var rateTest = args.Contains("--catalog-rate-limit");
+          +var performanceTest = loadArg != null || rateTest;
+          +if (loadArg != null && rateTest) throw new InvalidOperationException("Choose one performance mode");
+          +if (!performanceTest)
+          +{
+           await RequestCancellationChecks.RunAsync(Check);
+           SmtpFailureChecks.Run(Check);
+           EmailTemplateChecks.Run(Check);
+           await TrustedProxyChecks.RunAsync(Check);
+           await OwnerRoleChecks.CheckBootstrapAsync(Check);
+          +}
+          +else if (!args.Contains("--postgres-test")) throw new InvalidOperationException("Performance tests require --postgres-test");
+           
+           var serveUi = args.Contains("--serve-ui");
+           var repositoryRoot = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../../../"));
+          @@ -120,8 +128,12 @@ app.UseDefaultFiles();
+           app.UseStaticFiles();
+           app.UseRouting();
+           // Separate test partitions keep this suite focused on OAuth semantics, not request-rate limits.
+          -var requestNumber = 1;
+          -app.Use((context, next) => { context.Connection.RemoteIpAddress = new IPAddress(Interlocked.Increment(ref requestNumber)); return next(context); });
+          +if (!performanceTest)
+          +{
+          +    var requestNumber = 1;
+          +    app.Use((context, next) => { context.Connection.RemoteIpAddress = new IPAddress(Interlocked.Increment(ref requestNumber)); return next(context); });
+          +}
+          +// Performance modes retain the actual loopback IP and production limiter.
+           app.UseRateLimiter();
+           app.UseMiddleware<BanExpiryMiddleware>();
+           app.UseAuthentication();
+          @@ -134,11 +146,21 @@ app.MapFallbackToController("{*path:nonfile}", "Index", "Spa");
+           await using (var scope = app.Services.CreateAsyncScope())
+           {
+               await DatabaseMigrations.ApplyAsync(scope.ServiceProvider.GetRequiredService<AppDb>());
+          -    if (postgresTest) await BackendHardeningChecks.PostgreSqlLegacyAsync(scope.ServiceProvider.GetRequiredService<AppDb>(), Check);
+          +    if (postgresTest && !performanceTest) await BackendHardeningChecks.PostgreSqlLegacyAsync(scope.ServiceProvider.GetRequiredService<AppDb>(), Check);
+           }
+           await app.StartAsync();
+           var origin = app.Urls.Single();
+           builder.Configuration["App:Origin"] = origin;
+          +if (performanceTest)
+          +{
+          +    try
+          +    {
+          +        if (rateTest) await CatalogLoadChecks.RateLimitAsync(origin);
+          +        else await CatalogLoadChecks.RunAsync(app.Services, origin, int.Parse(loadArg!.Split('=')[1]));
+          +    }
+          +    finally { await app.StopAsync(); }
+          +    return;
+          +}
+           var options = app.Services.GetRequiredService<IOptions<GitHubOptions>>().Value;
+           var dp = app.Services.GetRequiredService<IDataProtectionProvider>();
+           await AdminRoleChecks.SeedAsync(app.Services);
+          ANYBYTE_PATCH
+          git rev-parse HEAD | tee qa-logs/commit.log
+          sha256sum /tmp/catalog-load-v2.patch | tee qa-logs/patch-sha256.log
+          git apply --check /tmp/catalog-load-v2.patch
+          git apply /tmp/catalog-load-v2.patch
+          git diff --stat
+
+      - name: Runner information
+        shell: bash
+        run: |
+          set -o pipefail
+          { date -u; uname -a; lscpu; free -m; dotnet --info; docker version; } 2>&1 | tee qa-logs/environment.log
+
+      - name: Start PostgreSQL 18
+        shell: bash
+        run: |
+          set -o pipefail
+          docker run --rm -d --name anybyte-load-pg \
+            -p 127.0.0.1:55439:5432 \
+            -e POSTGRES_USER=fixture \
+            -e POSTGRES_HOST_AUTH_METHOD=trust postgres:18
+          for i in {1..60}; do
+            if docker exec anybyte-load-pg pg_isready -U fixture -d postgres; then
+              docker exec anybyte-load-pg psql -U fixture -d postgres -c 'SELECT version();' | tee qa-logs/postgres-version.log
+              exit 0
+            fi
+            sleep 2
+          done
+          exit 1
+
+      - name: Build test harness
+        shell: bash
+        run: |
+          set -o pipefail
+          dotnet build -c Release tests/Anybyte.GitHub.Tests 2>&1 | tee qa-logs/build.log
+
+      - name: Run HTTP test and record raw measurements
+        shell: bash
+        env:
+          SCENARIO: ${{ matrix.scenario }}
+        run: |
+          set -o pipefail
+          if [[ "$SCENARIO" == rate ]]; then
+            mode=--catalog-rate-limit
+            logfile=qa-logs/rate-limit.log
+          else
+            mode="--catalog-load=$SCENARIO"
+            logfile="qa-logs/load-$SCENARIO.log"
+          fi
+          set +e
+          dotnet run --no-build -c Release --project tests/Anybyte.GitHub.Tests -- --postgres-test "$mode" 2>&1 | tee "$logfile"
+          result=$?
+          printf 'EXIT=%s\n' "$result" | tee -a "$logfile"
+          exit "$result"
+
+      - name: Save primary logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: anybyte-http-${{ matrix.scenario }}
+          path: qa-logs/
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Stop isolated database
+        if: always()
+        run: docker stop anybyte-load-pg || true
