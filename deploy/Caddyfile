@@ -1,0 +1,7 @@
+any-byte.ru {
+    reverse_proxy 127.0.0.1:5080
+}
+
+www.any-byte.ru {
+    redir https://any-byte.ru{uri} permanent
+}

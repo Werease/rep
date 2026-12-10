@@ -1,0 +1,92 @@
+/* Informational page */
+.how-page {
+  padding-top: 15px;
+}
+.steps-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+  margin: 40px 0 55px;
+}
+.step-card {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 32px;
+  position: relative;
+}
+.step-number {
+  font-size: 11px;
+  position: absolute;
+  top: 25px;
+  right: 25px;
+  color: #bccae1;
+}
+.step-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 45px;
+  width: 45px;
+  border-radius: 12px;
+  background: #eff4ff;
+  color: #9ab1df;
+  margin-bottom: 25px;
+}
+.step-card h3 {
+  font-size: 19px;
+  letter-spacing: -0.7px;
+  margin-bottom: 15px;
+}
+.step-card p {
+  font-size: 12px;
+  color: #9eb1cf;
+  line-height: 1.9;
+  margin: 0;
+}
+.audit-explainer {
+  background: #fff;
+  border: 1px solid var(--line);
+  padding: 40px;
+  border-radius: 13px;
+  scroll-margin-top: 25px;
+}
+.audit-explainer > h2 {
+  font-size: 30px;
+  margin: 15px 0 22px;
+}
+.audit-explainer > p {
+  font-size: 13px;
+  color: #9cb0cf;
+  max-width: 900px;
+  line-height: 1.9;
+}
+.explainer-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+  border-top: 1px solid var(--line);
+  margin-top: 30px;
+  padding-top: 30px;
+}
+.explainer-columns h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+  color: #839ec8;
+  letter-spacing: -0.4px;
+}
+.explainer-columns ul {
+  padding-left: 18px;
+  margin-bottom: 0;
+}
+.explainer-columns li {
+  color: #a9bad6;
+  font-size: 11px;
+  line-height: 2.1;
+}
+.how-page > .info-panel {
+  padding: 27px;
+  margin-top: 30px;
+}

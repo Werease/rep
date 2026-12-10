@@ -1,0 +1,62 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: anybyte
+      POSTGRES_USER: anybyte
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U anybyte -d anybyte"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+  app:
+    build: .
+    ports:
+      - "127.0.0.1:5080:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      Demo__Enabled: "false"
+      Database__Provider: Postgres
+      ConnectionStrings__Default: "Host=db;Database=anybyte;Username=anybyte;Password=${POSTGRES_PASSWORD}"
+      AllowedHosts: ${ALLOWED_HOSTS:-localhost;127.0.0.1}
+      App__Origin: ${APP_ORIGIN:-https://localhost}
+      ReverseProxy__KnownProxies__0: ${TRUSTED_PROXY_IP:-}
+      GitHub__ClientId: ${GITHUB_CLIENT_ID:-}
+      GitHub__ClientSecret: ${GITHUB_CLIENT_SECRET:-}
+      GitHub__CallbackUrl: ${GITHUB_CALLBACK_URL:-https://localhost/api/github/callback}
+      GitHub__AppSlug: ${GITHUB_APP_SLUG:-}
+      Email__Enabled: ${EMAIL_ENABLED:-false}
+      Email__RequireGitHubCode: ${EMAIL_REQUIRE_GITHUB_CODE:-true}
+      Email__Host: smtp.mail.ru
+      Email__Port: "465"
+      Email__From: ${EMAIL_FROM:-noreply@any-byte.ru}
+      Email__Username: ${EMAIL_USERNAME:-noreply@any-byte.ru}
+      Email__Password: ${EMAIL_PASSWORD:-}
+      AI__Enabled: ${AI_ENABLED:-false}
+      AI__Provider: ${AI_PROVIDER:-}
+      AI__ApiKey: ${AI_API_KEY:-}
+      AI__Model: ${AI_MODEL:-}
+      AI__MaxSourceCharacters: ${AI_MAX_SOURCE_CHARACTERS:-160000}
+      AI__MaxRequests: ${AI_MAX_REQUESTS:-4}
+      AI__MaxBatchCharacters: ${AI_MAX_BATCH_CHARACTERS:-16000}
+      AI__RequestTimeoutSeconds: ${AI_REQUEST_TIMEOUT_SECONDS:-300}
+      AI__MaxOutputTokens: ${AI_MAX_OUTPUT_TOKENS:-16384}
+      AI__DisableThinking: ${AI_DISABLE_THINKING:-false}
+      AI__ReasoningEffort: ${AI_REASONING_EFFORT:-medium}
+      BootstrapAdmin__Email: ${ADMIN_EMAIL:-}
+      BootstrapAdmin__Password: ${ADMIN_PASSWORD:-}
+      BootstrapOwner__Email: ${OWNER_EMAIL:-}
+      BootstrapOwner__Password: ${OWNER_PASSWORD:-}
+    volumes:
+      - uploads:/app/App_Data
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+volumes:
+  pgdata:
+  uploads:

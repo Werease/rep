@@ -1,0 +1,327 @@
+@media (prefers-reduced-motion: reduce) {
+  * {
+    scroll-behavior: auto !important;
+    transition: none !important;
+    animation: none !important;
+  }
+}
+/* Reading contrast for application content; illustration lettering stays decorative. */
+:root {
+  --muted: #69758a;
+}
+.muted,
+.prose,
+.detail-section > p,
+.form-section > .muted,
+.audit-explainer > p,
+.step-card p {
+  color: #64728a;
+}
+.hint,
+.price-note,
+.seller-bio,
+.private-note p,
+.footer-note > p,
+.empty p {
+  color: #6e7d95;
+}
+.card-description {
+  color: #69778d;
+}
+.card-meta {
+  color: #76839a;
+}
+.stack-tags > span {
+  color: #61718b;
+}
+.language-legend > span {
+  color: #67758b;
+}
+.language-legend b {
+  color: #748198;
+}
+.card-audit {
+  color: #6e7e96;
+}
+.card-audit > span:first-child > span {
+  color: #78869c;
+}
+.page-heading p,
+.section-heading p,
+.hero-copy > p,
+.public-profile-heading p,
+.filter-group .hint {
+  color: #6b7890;
+}
+.checkbox-label,
+.filter-group .checkbox-label,
+.form-section label,
+.modal .form-stack label {
+  color: #596b87;
+}
+.section-kicker,
+.eyebrow {
+  color: #687b99;
+}
+.demo-ribbon {
+  color: #6d7890;
+}
+.demo-ribbon b,
+.demo-ribbon button {
+  color: #586b89;
+}
+.dashboard-stats > div > span,
+.dashboard-stats small,
+.project-table-info > div > span,
+.table-project-price > small,
+.audit-history p,
+.audit-run-status,
+.panel-heading > .hint,
+.notification-list small {
+  color: #71829e;
+}
+.workspace-tabs > button,
+.workspace-tabs > a,
+.editor-guide a:not(.text-link),
+.profile-quick-links > a {
+  color: #7184a5;
+}
+.workspace-tabs > button.active {
+  color: var(--blue);
+}
+.tag,
+.status {
+  color: #5c708c;
+}
+.status-selling {
+  color: #4f7334;
+}
+.status-pending {
+  color: #956b25;
+}
+.status-rejected {
+  color: #a34d58;
+}
+.status-sold {
+  color: #4f6baa;
+}
+.form-section-heading p,
+.optional,
+.char-count,
+.github-section-heading p,
+.profile-summary > p {
+  color: #7586a1;
+}
+.segmented > button {
+  color: #6f83a5;
+}
+.segmented > button.active {
+  color: #315bff;
+}
+.demo-source > span,
+.demo-source > button,
+.editor-tip p {
+  color: #6e85ad;
+}
+.editor-tip h3 {
+  color: #536f9e;
+}
+.form-section input::placeholder,
+.form-section textarea::placeholder,
+.chat-search input::placeholder {
+  color: #7889a6;
+}
+.seller-profile strong {
+  color: #4d658a;
+}
+.seller-profile small,
+.seller-github,
+.purchase-includes,
+.private-note strong {
+  color: #7186a7;
+}
+.asset-grid > div,
+.audit-checklist > div,
+.audit-checklist > div > span {
+  color: #6980a2;
+}
+.report-meta,
+.report-meta b,
+.report-section p,
+.report-section li {
+  color: #637a9b;
+}
+.report-section h3 {
+  color: #405f89;
+}
+.admin-project-info p,
+.admin-users small,
+.admin-users > div > span:not(.avatar, .tag),
+.support-row p,
+.admin-log-list span,
+.admin-log-list small,
+.report-admin-card p {
+  color: #6a81a3;
+}
+.admin-project-info h3,
+.admin-users strong,
+.support-row h3,
+.report-admin-card h3 {
+  color: #3b5275;
+}
+.chat-list-item strong,
+.chat-heading strong {
+  color: #334e77;
+}
+.chat-list-item p,
+.chat-list-item b,
+.chat-list-item small,
+.chat-identity-details > span,
+.chat-project small {
+  color: #758aab;
+}
+.chat-project strong {
+  color: #3f5f91;
+}
+.message-bubble {
+  color: #49668f;
+}
+.mine .message-bubble {
+  color: #fff;
+}
+.message-time {
+  color: #6c83a4;
+}
+.mine .message-time {
+  color: #d3dfff;
+}
+.chat-privacy,
+.message-date,
+.compose-footer {
+  color: #7086a6;
+}
+.compose-footer > button {
+  color: #5277b6;
+}
+.connected-source {
+  color: #607e43;
+}
+.connected-source strong {
+  color: #527139;
+}
+.connected-source div > span {
+  color: #738a5c;
+}
+.footer-links,
+.footer-top > div:first-child p,
+.footer-note > span,
+.footer-bottom {
+  color: #71819c;
+}
+@media (max-width: 560px) {
+  .form-section input,
+  .form-section textarea,
+  .form-section select,
+  .modal input,
+  .modal textarea {
+    font-size: 16px;
+  }
+  .form-section input::placeholder,
+  .form-section textarea::placeholder {
+    font-size: 12px;
+  }
+  .message-bubble > p {
+    font-size: 12px;
+  }
+  .compose-row textarea {
+    font-size: 13px;
+  }
+  .chat-list-item strong {
+    font-size: 12px;
+  }
+  .card-description {
+    font-size: 12px;
+    height: 44px;
+  }
+  .checkbox-label {
+    line-height: 1.8;
+  }
+  .filter-group .checkbox-label {
+    padding: 3px 0;
+  }
+  .demo-ribbon-copy {
+    font-size: 7px;
+  }
+  .public-profile-meta {
+    color: #667e9f;
+  }
+}
+
+.github-repository-picker {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  margin: 20px 0;
+}
+.github-repository-picker > label { font-weight: 600; font-size: 13px; }
+.github-repository-picker select { width: 100%; min-width: 0; }
+.github-repository-picker > .hint { margin: 0; }
+.github-repository-actions { display: flex; flex-wrap: wrap; gap: 14px 22px; }
+.github-profile-repositories { margin-top: 24px; }
+.github-profile-repositories > h3 { font-size: 16px; }
+.github-profile-repositories > .button { max-width: 100%; white-space: normal; text-align: center; }
+.repository-url { overflow-wrap: anywhere; word-break: break-word; }
+
+.admin-users > div > .admin-user-actions {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  min-width: 0;
+}
+.admin-user-actions .button { white-space: normal; text-align: center; }
+@media (max-width: 700px) {
+  .admin-users > div > .admin-user-actions {
+    flex: 1 1 100%;
+    justify-content: flex-start;
+    margin-left: 44px;
+  }
+}
+
+
+/* Private code review report */
+.code-audit-details { min-width: 0; }
+.code-audit-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 16px 0; }
+.code-audit-metrics > span { background: #f3f5fc; padding: 12px; border-radius: 10px; color: #59627b; font-size: 12px; }
+.code-audit-metrics b { display: block; color: #101629; font-size: 18px; margin-bottom: 4px; }
+.code-audit-warning { border-left: 3px solid #e5a323; padding: 10px 12px; background: #fff8e7; border-radius: 4px; }
+.code-finding { border: 1px solid #e4e8f2; border-radius: 14px; padding: 18px; margin: 16px 0; min-width: 0; overflow-wrap: anywhere; }
+.code-finding h4 { font-size: 16px; margin: 12px 0 8px; }
+.code-finding-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.code-severity { font-size: 11px; font-weight: 800; border-radius: 6px; padding: 5px 8px; background: #eef1ff; color: #315bff; }
+.severity-critical, .severity-high { background: #ffeded; color: #b32838; }
+.severity-medium { background: #fff4d9; color: #8b5d0c; }
+.severity-low { background: #edf6e5; color: #42651e; }
+.code-location, .code-audit-coverage { overflow-wrap: anywhere; }
+.code-evidence { max-width: 100%; max-height: 280px; overflow: auto; background: #11192e; color: #e4ebff; padding: 14px; border-radius: 10px; font-size: 12px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+.code-audit-coverage { border-top: 1px solid #e4e8f2; padding-top: 16px; margin-top: 18px; }
+.code-audit-coverage summary { cursor: pointer; color: #315bff; font-weight: 700; }
+.code-audit-coverage code { font-size: 11px; }
+.audit-report-banner > span small { display: block; font-size: 10px; }
+@media (max-width: 480px) { .code-finding { padding: 12px; } .code-audit-metrics { gap: 6px; } }
+
+/* Account restriction screen */
+.ban-header { padding-top: 25px; padding-bottom: 25px; }
+.ban-screen { min-height: 68vh; display: grid; place-items: center; padding-top: 35px; padding-bottom: 60px; }
+.ban-card { width: 100%; max-width: 720px; background: #fff; border: 1px solid #e5e8f2; border-radius: 24px; padding: clamp(24px, 5vw, 48px); box-shadow: 0 12px 48px #10162906; }
+.ban-icon { display: grid; place-items: center; width: 64px; height: 64px; color: #315bff; background: #edf1ff; border-radius: 18px; margin-bottom: 24px; }
+.ban-card h1 { font-size: clamp(27px, 4vw, 38px); line-height: 1.15; margin: 14px 0 18px; }
+.ban-card p { line-height: 1.7; overflow-wrap: anywhere; }
+.ban-details { margin: 28px 0; padding: 22px; background: #f7f8fc; border-radius: 16px; }
+.ban-details > div + div { margin-top: 22px; }
+.ban-details dt { color: #65708b; font-size: 13px; display: flex; align-items: center; gap: 7px; }
+.ban-details dd { margin: 8px 0 0; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ban-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+.ban-reason { max-width: 250px; white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (max-width: 560px) { .ban-actions .button { width: 100%; } .ban-screen { padding-top: 12px; } }

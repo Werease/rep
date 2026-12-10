@@ -1,0 +1,131 @@
+/* Compatibility styles for features retained from main. */
+/* Account security uses the same form system as the profile and sign-in dialog. */
+.email-login-page {
+  max-width: 620px;
+  padding-top: 48px;
+  padding-bottom: 64px;
+}
+.email-verification .security-symbol {
+  display: inline-flex;
+  padding: 14px;
+  border-radius: 16px;
+  color: #315bff;
+  background: #eef2ff;
+  margin-bottom: 8px;
+}
+.email-verification .verification-code {
+  letter-spacing: 0.35em;
+  font-size: 26px;
+  font-weight: 700;
+}
+.email-verification > .text-link {
+  display: block;
+  margin-top: 16px;
+}
+.email-verification .text-link:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.account-security h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Keep the refreshed hero within the viewport at intermediate desktop widths. */
+@media (min-width: 761px) and (max-width: 1150px) {
+  .hero {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 24px;
+    min-height: 0;
+    padding: 56px 0 40px;
+  }
+  .hero h1 {
+    font-size: clamp(40px, 5vw, 58px);
+    letter-spacing: -2px;
+  }
+  .hero-copy > p {
+    font-size: 15px;
+  }
+  .hero .eyebrow {
+    font-size: 10px;
+  }
+  .hero-art {
+    height: auto;
+    aspect-ratio: 1;
+  }
+}
+
+@media (max-width: 760px) {
+  .mobile-nav {
+    top: 74px;
+  }
+  .hero-art {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hero-animation {
+    justify-self: center;
+    min-width: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .header-publish {
+    min-width: 40px;
+    padding: 10px;
+    margin-left: 0;
+  }
+  .header-publish > span {
+    display: none;
+  }
+}
+
+/* Keep the new illustration inside the available column. */
+.hero-art {
+  min-width: 0;
+  container-type: inline-size;
+  grid-template-columns: minmax(0, 1fr);
+}
+.hero-animation {
+  justify-self: center;
+}
+@media (min-width: 761px) {
+  .hero-animation {
+    width: 560px;
+    max-width: none;
+    scale: min(1, calc(100cqw / 560px));
+  }
+}
+@media (max-width: 370px) {
+  .hero-animation {
+    width: 330px;
+    max-width: none;
+    scale: calc(100cqw / 330px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-animation {
+    transition: none;
+    transform: none;
+  }
+  .ab-glyph-a,
+  .ab-glyph-b {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+.cookie-animated-word {
+  display: inline-block;
+  white-space: nowrap;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}

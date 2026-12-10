@@ -1,0 +1,277 @@
+@media (max-width: 1150px) {
+  .container {
+    width: calc(100% - 64px);
+  }
+  .header-inner {
+    gap: 22px;
+  }
+  .desktop-nav {
+    gap: 20px;
+  }
+  .desktop-nav > a {
+    font-size: 10px;
+  }
+  .header-actions {
+    gap: 4px;
+  }
+  .header-publish {
+    font-size: 10px;
+    padding: 10px 12px;
+    margin-left: 5px;
+  }
+  .brand {
+    font-size: 25px;
+  }
+  .brand .brand-symbol {
+    width: 34px;
+    height: 31px;
+  }
+  .header {
+    height: 79px;
+  }
+  .hero {
+    grid-template-columns: 1.15fr 1fr;
+    min-height: 445px;
+    padding-top: 45px;
+  }
+  .hero h1 {
+    font-size: 49px;
+    letter-spacing: -2.7px;
+  }
+  .hero .eyebrow {
+    font-size: 7px;
+    letter-spacing: 1px;
+  }
+  .hero-copy > p {
+    font-size: 13px;
+  }
+  .hero-art {
+    height: 325px;
+  }
+  .hero-glyph .brand .brand-symbol {
+    width: 220px;
+    height: 220px;
+  }
+  .hero-terminal {
+    width: 260px;
+    height: 212px;
+    left: 10px;
+    top: 65px;
+  }
+  .hero-terminal code {
+    font-size: 10px;
+    padding: 16px;
+  }
+  .floating-audit {
+    right: -5px;
+    padding: 12px 15px;
+    bottom: 13px;
+  }
+  .floating-audit small {
+    font-size: 6px;
+  }
+  .floating-audit strong {
+    font-size: 9px;
+  }
+  .floating-audit-icon {
+    height: 30px;
+    width: 30px;
+  }
+  .hero-spark {
+    font-size: 55px;
+    right: 5px;
+    top: 0;
+  }
+  .hero-coordinates {
+    display: none;
+  }
+  .project-grid {
+    gap: 17px;
+  }
+  .card-content {
+    padding: 17px 17px 0;
+  }
+  .card-art {
+    height: 175px;
+  }
+  .card-title > a {
+    font-size: 19px;
+  }
+  .card-description {
+    font-size: 10px;
+    height: 36px;
+  }
+  .stack-tags > span {
+    font-size: 7px;
+  }
+  .language-legend {
+    gap: 7px;
+  }
+  .language-legend > span {
+    font-size: 6px;
+  }
+  .card-audit {
+    font-size: 7px;
+    gap: 4px;
+  }
+  .card-audit > span:last-child {
+    font-size: 6px;
+  }
+  .card-footer strong {
+    font-size: 20px;
+  }
+  .section-heading h2 {
+    font-size: 23px;
+  }
+  .featured-label {
+    font-size: 7px;
+    padding: 5px 6px;
+  }
+  .card-art .analytics,
+  .card-art .neuro-window,
+  .card-art .flow-window,
+  .card-art .shop-window {
+    transform: scale(0.95) translateY(15px) rotate(-4deg);
+    width: 88%;
+  }
+  .mini-metrics {
+    gap: 15px;
+  }
+  .mini-form {
+    width: 65%;
+    padding: 11px 14px;
+  }
+  .mini-form h4 {
+    font-size: 10px;
+  }
+  .neuro-body .mini-nav {
+    font-size: 5px;
+  }
+  .neuro-body h4 {
+    font-size: 9px;
+  }
+  .kanban {
+    gap: 4px;
+  }
+  .kanban > div {
+    padding: 5px 3px;
+  }
+  .kanban-item {
+    font-size: 3px;
+  }
+  .art-cursor {
+    right: 30px;
+    width: 20px;
+    height: 20px;
+  }
+  .seller-banner-art {
+    right: 80px;
+  }
+  .seller-banner-art > span {
+    font-size: 90px;
+  }
+  .trust-row {
+    padding: 0 10px;
+    gap: 20px;
+  }
+  .trust-row strong {
+    font-size: 9px;
+  }
+  .trust-row small {
+    font-size: 8px;
+  }
+  .footer-links {
+    gap: 20px;
+    font-size: 9px;
+  }
+  .footer-note > span {
+    font-size: 9px;
+  }
+  .catalog-layout {
+    grid-template-columns: 205px minmax(0, 1fr);
+    gap: 22px;
+  }
+  .catalog-grid {
+    gap: 17px;
+  }
+  .catalog-grid .card-art {
+    height: 180px;
+  }
+  .detail-layout {
+    grid-template-columns: minmax(0, 1fr) 280px;
+    gap: 23px;
+  }
+  .purchase-card {
+    padding: 23px 20px;
+  }
+  .purchase-price {
+    font-size: 33px;
+  }
+  .product-art.large {
+    height: 350px;
+  }
+  .detail-tabs {
+    gap: 20px;
+  }
+  .detail-tabs > button {
+    font-size: 10px;
+  }
+  .detail-heading h1 {
+    font-size: 43px;
+  }
+  .detail-heading p {
+    max-width: 570px;
+    font-size: 12px;
+  }
+  .editor-layout {
+    grid-template-columns: minmax(0, 1fr) 210px;
+    gap: 25px;
+  }
+  .form-section {
+    padding: 25px;
+  }
+  .profile-layout {
+    grid-template-columns: 250px minmax(0, 1fr);
+    gap: 25px;
+  }
+  .project-table-row {
+    gap: 17px;
+    padding: 20px;
+  }
+  .project-table-info {
+    gap: 12px;
+  }
+  .table-cover {
+    width: 75px;
+    height: 55px;
+  }
+  .table-actions {
+    gap: 0;
+  }
+  .table-project-price {
+    min-width: 75px;
+    font-size: 11px;
+  }
+  .project-table-info h3 {
+    font-size: 13px;
+  }
+  .messenger {
+    grid-template-columns: 280px minmax(0, 1fr);
+  }
+  .admin-stats > div {
+    padding: 20px;
+    gap: 10px;
+  }
+  .admin-stats > div > span {
+    font-size: 8px;
+  }
+  .admin-row-actions {
+    gap: 4px;
+  }
+  .footer-top {
+    gap: 25px;
+  }
+  .footer-note {
+    max-width: 240px;
+  }
+}

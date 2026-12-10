@@ -1,0 +1,20 @@
+**/node_modules/
+**/bin/
+**/obj/
+**/wwwroot/
+**/App_Data/
+.env
+.env.*
+!.env.example
+**/appsettings.Local.json
+artifacts/
+*.user
+*.log
+
+# Local IDE settings
+.idea/
+*.iml
+.vs/
+
+# TypeScript incremental build cache
+*.tsbuildinfo

@@ -1,0 +1,12 @@
+**/node_modules
+**/bin
+**/obj
+**/wwwroot
+**/App_Data
+**/.env*
+**/appsettings.Local.json
+.git
+.agents
+.codex
+artifacts
+documentation

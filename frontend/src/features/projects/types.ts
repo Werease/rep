@@ -1,0 +1,37 @@
+import type { User } from "../account/types";
+
+export type Project = {
+  id: string;
+  sellerId: string;
+  title: string;
+  tagline: string;
+  description: string;
+  price: number;
+  category: string;
+  stage: string;
+  stack: string[];
+  languages: Record<string, number>;
+  assets: string[];
+  screenshots: string[];
+  cover: string;
+  demoUrl?: string;
+  license: string;
+  dependencies: string;
+  rightsConfirmed: boolean;
+  source: string;
+  repository?: string;
+  privateRepository: boolean;
+  commitSha?: string;
+  status: string;
+  review: string;
+  reviewReason?: string;
+  featured: boolean;
+  views: number;
+  auditScore?: number;
+  auditAt?: string;
+  auditSummary: string;
+  codeUpdatedAt: string;
+  createdAt: string;
+  updatedAt: string;
+  seller: User;
+};
