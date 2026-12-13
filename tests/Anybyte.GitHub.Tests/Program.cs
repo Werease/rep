@@ -1,4 +1,4 @@
-using Anybyte.Configuration;ю
+using Anybyte.Configuration;
 using Anybyte.Contracts;
 using Anybyte.Controllers;
 using Anybyte.Data;
