@@ -9,4 +9,4 @@
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <ProjectReference Include="../../backend/Anybyte.Api/Anybyte.Api.csproj" />
   </ItemGroup>
-</Project>ю
+</Project>
